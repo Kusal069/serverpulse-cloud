@@ -512,8 +512,15 @@ def build_report(meta_json_path: pathlib.Path, out_path: pathlib.Path) -> None:
     add_body_paragraphs(doc, s34["4_conclusion"])
 
     # === 5. References ===
-    doc.add_page_break()
-    add_heading_styled(doc, "5. References", level=1)
+    p_ref_h = doc.add_heading("5. References", level=1)
+    for run in p_ref_h.runs:
+        run.font.name = "Calibri"
+        run.font.color.rgb = NAVY
+        run.font.size = Pt(14.5)
+    p_ref_h.paragraph_format.page_break_before = True
+    p_ref_h.paragraph_format.space_before = Pt(0)
+    p_ref_h.paragraph_format.space_after = Pt(6)
+    p_ref_h.paragraph_format.keep_with_next = True
     for prefix, italic_title, suffix in STRUCTURED_REFERENCES:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
