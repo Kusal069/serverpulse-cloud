@@ -1,0 +1,8 @@
+{
+  "live_url": "http://serverpulse-prod-env.eba-3baumw3i.ap-southeast-2.elasticbeanstalk.com",
+  "aurora_endpoint": "serverpulse-aurora-cluster.cluster-c9m4yowquvl9.ap-southeast-2.rds.amazonaws.com",
+  "eb_env_name": "serverpulse-prod-env",
+  "ec2_instance_id": "i-0f84f548e745358ae",
+  "health_json": "{\n    \"status\": \"ok\",\n    \"service\": \"ServerPulse Cloud\",\n    \"version\": \"1.0.0\",\n    \"database_connected\": true,\n    \"database_engine\": \"Amazon Aurora PostgreSQL (IAM Auth)\",\n    \"database_latency_ms\": 9.24,\n    \"host_name\": \"ip-172-31-40-102.ap-southeast-2.compute.internal\",\n    \"registered_servers\": 5,\n    \"timestamp_utc\": \"2026-12-27T08:35:14.055637Z\"\n}",
+  "version_label": "v-20261227-141412"
+}
