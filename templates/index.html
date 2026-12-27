@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} — Fleet Operations Client</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SP</span>
+        <div>
+          <h1>{{ app_name }}</h1>
+          <p class="subtitle">Server Fleet Telemetry, SLA Analytics &amp; Incident Operations</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="dbBadge" class="meta-pill">Connecting to database...</span>
+        <span id="hostBadge" class="meta-pill mono">Host: —</span>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-secondary">Swagger API Docs</a>
+        <button id="seedBtn" type="button" class="btn btn-primary">Seed Demo Fleet</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" aria-label="Fleet overview">
+      <article class="kpi-card">
+        <span class="kpi-label">Registered Servers</span>
+        <strong id="kpiTotalServers" class="kpi-value">0</strong>
+        <span id="kpiStatusSplit" class="kpi-sub">0 healthy · 0 degraded · 0 critical</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Average Health Score</span>
+        <strong id="kpiHealthScore" class="kpi-value">0.0</strong>
+        <span id="kpiHeartbeats" class="kpi-sub">0 telemetry heartbeats recorded</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Open Incidents</span>
+        <strong id="kpiOpenIncidents" class="kpi-value">0</strong>
+        <span id="kpiResolvedIncidents" class="kpi-sub">0 resolved historically</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">SLA Compliance Rate</span>
+        <strong id="kpiSlaRate" class="kpi-value">100%</strong>
+        <span id="kpiSlaCount" class="kpi-sub">0 servers meeting SLA target</span>
+      </article>
+    </section>
+
+    <section class="two-col">
+      <!-- Register Server Form -->
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Register Cloud Server</h2>
+          <span class="endpoint-tag mono">POST /api/v1/servers</span>
+        </div>
+        <form id="registerForm" class="form-grid">
+          <label>
+            Hostname
+            <input name="hostname" type="text" placeholder="app-prod-syd-03" required />
+          </label>
+          <label>
+            IP Address
+            <input name="ip_address" type="text" placeholder="10.0.1.55" required />
+          </label>
+          <label>
+            AWS Region
+            <select name="region">
+              <option value="ap-southeast-2">ap-southeast-2 (Sydney)</option>
+              <option value="us-east-1">us-east-1 (N. Virginia)</option>
+              <option value="eu-west-2">eu-west-2 (London)</option>
+              <option value="ap-south-1">ap-south-1 (Mumbai)</option>
+            </select>
+          </label>
+          <label>
+            Operating System
+            <input name="os_name" type="text" value="Amazon Linux 2023" required />
+          </label>
+          <label>
+            Environment
+            <select name="environment">
+              <option value="production">production</option>
+              <option value="staging">staging</option>
+              <option value="development">development</option>
+            </select>
+          </label>
+          <label>
+            SLA Target (%)
+            <input name="sla_target_pct" type="number" step="0.01" min="90" max="99.999" value="99.95" required />
+          </label>
+          <label>
+            vCPUs
+            <input name="vcpu_count" type="number" min="1" max="192" value="4" required />
+          </label>
+          <label>
+            Memory (GB)
+            <input name="memory_gb" type="number" step="0.5" min="0.5" value="16" required />
+          </label>
+          <label>
+            Disk (GB)
+            <input name="disk_gb" type="number" step="1" min="10" value="100" required />
+          </label>
+          <div class="form-actions full-width">
+            <button type="submit" class="btn btn-primary">Register Server</button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Telemetry Ingest Form -->
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Submit Server Telemetry</h2>
+          <span class="endpoint-tag mono">POST /api/v1/servers/{id}/telemetry</span>
+        </div>
+        <div class="preset-bar">
+          <span class="preset-label">Quick profiles:</span>
+          <button type="button" class="btn btn-chip" data-preset="normal">Normal Load</button>
+          <button type="button" class="btn btn-chip" data-preset="warning">Warning Latency</button>
+          <button type="button" class="btn btn-chip" data-preset="critical">Critical Spike (503)</button>
+        </div>
+        <form id="telemetryForm" class="form-grid">
+          <label class="full-width">
+            Target Server
+            <select id="telemetryServerSelect" name="server_id" required></select>
+          </label>
+          <label>
+            CPU Utilisation (%)
+            <input name="cpu_pct" type="number" step="0.1" min="0" max="100" value="38.5" required />
+          </label>
+          <label>
+            Memory Usage (%)
+            <input name="memory_pct" type="number" step="0.1" min="0" max="100" value="56.0" required />
+          </label>
+          <label>
+            Disk Usage (%)
+            <input name="disk_pct" type="number" step="0.1" min="0" max="100" value="44.2" required />
+          </label>
+          <label>
+            Latency (ms)
+            <input name="latency_ms" type="number" step="1" min="0" max="60000" value="112" required />
+          </label>
+          <label>
+            HTTP Status
+            <input name="http_status" type="number" min="100" max="599" value="200" required />
+          </label>
+          <label class="checkbox-row">
+            <input name="auto_resolve" type="checkbox" checked />
+            Auto-resolve open incident on healthy beat
+          </label>
+          <div class="form-actions full-width">
+            <button type="submit" class="btn btn-primary">Ingest Heartbeat</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- Server Fleet Table -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Managed Server Fleet</h2>
+        <div class="panel-controls">
+          <select id="envFilter" aria-label="Filter by environment">
+            <option value="">All Environments</option>
+            <option value="production">Production</option>
+            <option value="staging">Staging</option>
+            <option value="development">Development</option>
+          </select>
+          <button id="refreshBtn" type="button" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hostname</th>
+              <th>Region</th>
+              <th>Environment</th>
+              <th>Specs</th>
+              <th>SLA Target</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="serversTableBody">
+            <tr><td colspan="8" class="empty-cell">No servers registered yet. Click "Seed Demo Fleet" or register a server above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLA Inspection + Incidents -->
+    <section class="two-col">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Server SLA Analytics</h2>
+          <span class="endpoint-tag mono">GET /api/v1/servers/{id}/sla</span>
+        </div>
+        <div id="slaReportBox" class="sla-box">
+          <p class="empty-text">Select "SLA Report" on any server row to calculate availability, error budget, and performance averages from Aurora.</p>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Incident Audit Log</h2>
+          <span class="endpoint-tag mono">GET /api/v1/incidents</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Server</th>
+                <th>Severity</th>
+                <th>Summary</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsTableBody">
+              <tr><td colspan="6" class="empty-cell">No incidents recorded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Live REST API Inspector -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Live Client-to-Service API Inspector</h2>
+        <span id="lastApiCall" class="endpoint-tag mono">Awaiting request...</span>
+      </div>
+      <pre id="apiOutput" class="code-output">{}</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>{{ app_name }} v{{ app_version }} · COMP637 Cloud Computing Development · REST Web Service &amp; Browser Client</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
