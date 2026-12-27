@@ -97,7 +97,7 @@ aws elasticbeanstalk create-application-version --region "${REGION}" \
   --source-bundle S3Bucket="${S3_BUCKET}",S3Key="${APP_NAME}/${VERSION_LABEL}.zip" >/dev/null
 
 SOLUTION_STACK=$(aws elasticbeanstalk list-available-solution-stacks --region "${REGION}" \
-  --query "SolutionStacks[?contains(@, 'Python 3.12 running on 64bit Amazon Linux 2023')] | [0]" --output text)
+  --query "SolutionStacks[?contains(@, 'Amazon Linux 2023') && contains(@, 'Python 3.12')] | [0]" --output text)
 echo "Solution Stack: ${SOLUTION_STACK}"
 
 OPTION_SETTINGS=$(cat <<EOF
