@@ -505,7 +505,7 @@ def build_report(meta_json_path: pathlib.Path, out_path: pathlib.Path) -> None:
 
     add_heading_styled(doc, "3.3 Service management", level=2)
     add_body_paragraphs(doc, s34["3_3_management"])
-    add_figure(doc, ROOT / "docs/evidence/10-aws-cloudwatch-logs.png", "Figure 13: Live Amazon CloudWatch Logs and Elastic Beanstalk Enhanced Health status from the deployed Sydney environment.", max_width_in=6.0, max_height_in=4.7)
+    add_figure(doc, ROOT / "docs/evidence/10-aws-cloudwatch-logs.png", "Figure 13: Live Amazon CloudWatch Logs and Elastic Beanstalk Enhanced Health status from the deployed Sydney environment.", max_width_in=5.8, max_height_in=4.15)
 
     # === 4. Conclusion ===
     add_heading_styled(doc, "4. Conclusion", level=1)

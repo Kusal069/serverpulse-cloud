@@ -164,7 +164,7 @@ def build_section_3_and_4(live_url: str, aurora_endpoint: str, eb_env_name: str,
         ],
         "test_table": [
             ["Test Case", "Endpoint / Unit", "Input / Condition", "Expected Outcome", "Actual"],
-            ["TC-01", "GET /api/v1/health", "Clean DB connection", "200 OK; database_connected=true", "PASS"],
+            ["TC-01", "GET /api/v1/health", "Clean DB connection", "200 OK; database_connected: true", "PASS"],
             ["TC-02", "POST /api/v1/servers", "Valid server JSON; then repeat same hostname", "201 Created, then 409 Conflict", "PASS"],
             ["TC-03", "POST /servers/{id}/telemetry", "Out-of-range cpu_pct=145.0", "422 Unprocessable Entity (Pydantic)", "PASS"],
             ["TC-04", "Telemetry Escalation Lifecycle", "Warning (80.5% CPU) -> Critical (503) -> Healthy", "OPEN WARNING -> ESCALATE CRITICAL -> AUTO_RESOLVED", "PASS"],
