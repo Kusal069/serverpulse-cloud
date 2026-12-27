@@ -39,7 +39,7 @@
   <!-- Elastic Beanstalk / EC2 Box -->
   <rect x="350" y="152" width="380" height="325" rx="9" fill="#ffffff" stroke="#0f52ba" stroke-width="2"/>
   <text x="540" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#0f52ba">AWS Elastic Beanstalk (PaaS)</text>
-  <text x="540" y="194" text-anchor="middle" font-size="10.2" fill="#475569">EC2 t3.micro · Amazon Linux 2023 · Python 3.12 · SG: serverpulse-eb-sg</text>
+  <text x="540" y="194" text-anchor="middle" font-size="10.2" fill="#475569">EC2 t3.micro · Amazon Linux 2023 · Python 3.12 · Enhanced Health</text>
 
   <rect x="372" y="210" width="336" height="44" rx="6" fill="#edf3fb" stroke="#93b4e0"/>
   <text x="540" y="237" text-anchor="middle" font-size="12" font-weight="600" fill="#0f1b2d">Nginx Reverse Proxy (Port 80 -> 8000)</text>
@@ -57,14 +57,14 @@
   <text x="628" y="372" text-anchor="middle" font-size="11" fill="#116b3d">ORM + Pool Pre-Ping</text>
 
   <rect x="372" y="406" width="336" height="50" rx="6" fill="#fef4e0" stroke="#d97706"/>
-  <text x="540" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">IAM Instance Profile (aws-elasticbeanstalk-ec2-role)</text>
-  <text x="540" y="444" text-anchor="middle" font-size="9.6" fill="#92400e">Env Vars: AURORA_HOST, AURORA_DB, AURORA_SSLMODE=require</text>
+  <text x="540" y="428" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">IAM Instance Profile (rds-db:connect · Zero Static Passwords)</text>
+  <text x="540" y="444" text-anchor="middle" font-size="9.6" fill="#92400e">Env Vars: AURORA_AUTH_MODE=iam, AURORA_HOST, AURORA_SSLMODE=require</text>
 
   <!-- Amazon Aurora Cluster Box -->
   <rect x="795" y="152" width="290" height="325" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
-  <text x="940" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Amazon Aurora PostgreSQL</text>
-  <text x="940" y="194" text-anchor="middle" font-size="11.5" fill="#475569">Serverless v2 (0.0 – 2.0 ACU Auto-Pause)</text>
-  <text x="940" y="210" text-anchor="middle" font-size="11" fill="#475569">SG: serverpulse-aurora-sg (TCP 5432 Only)</text>
+  <text x="940" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Amazon Aurora PostgreSQL 17.9</text>
+  <text x="940" y="194" text-anchor="middle" font-size="11.2" fill="#475569">Serverless v2 Express (0.0 – 4.0 ACU Auto-Pause)</text>
+  <text x="940" y="210" text-anchor="middle" font-size="10.8" fill="#475569">IAM DB Authentication + TLS 1.3 (TCP 5432)</text>
 
   <rect x="818" y="228" width="244" height="66" rx="6" fill="#eef2ff" stroke="#6366f1"/>
   <text x="940" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="#1e1b4b">Table: servers</text>
