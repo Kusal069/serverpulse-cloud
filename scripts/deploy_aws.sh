@@ -58,10 +58,10 @@ echo "EB SG: ${EB_SG_ID} -> Aurora SG: ${AURORA_SG_ID} (TCP 5432)"
 
 echo "=== 4. Provisioning Amazon Aurora PostgreSQL Serverless v2 Cluster ==="
 if ! aws rds describe-db-clusters --region "${REGION}" --db-cluster-identifier "${CLUSTER_ID}" >/dev/null 2>&1; then
-  # Pick latest Aurora PostgreSQL engine supporting Serverless v2 auto-pause (min 0 ACU)
+  # Pick latest standard Aurora PostgreSQL 16 engine supporting Serverless v2 auto-pause (min 0 ACU)
   ENGINE_VERSION=$(aws rds describe-db-engine-versions --region "${REGION}" \
     --engine aurora-postgresql \
-    --query "DBEngineVersions[?contains(SupportedEngineModes, 'provisioned') && starts_with(EngineVersion, '16.')].EngineVersion | [-1]" \
+    --query "DBEngineVersions[?starts_with(EngineVersion, '16.') && !contains(EngineVersion, 'limitless')].EngineVersion | [-1]" \
     --output text)
   echo "Creating Aurora PostgreSQL cluster (${ENGINE_VERSION}, Serverless v2 0.0-2.0 ACU)..."
   aws rds create-db-cluster --region "${REGION}" \
@@ -74,7 +74,7 @@ if ! aws rds describe-db-clusters --region "${REGION}" --db-cluster-identifier "
     --vpc-security-group-ids "${AURORA_SG_ID}" \
     --serverless-v2-scaling-configuration MinCapacity=0,MaxCapacity=2,SecondsUntilAutoPause=300 \
     --storage-encrypted \
-    --deletion-protection=false >/dev/null
+    --no-deletion-protection >/dev/null
 else
   echo "Aurora cluster ${CLUSTER_ID} already exists."
 fi
@@ -102,6 +102,7 @@ if ! aws iam get-role --role-name aws-elasticbeanstalk-ec2-role >/dev/null 2>&1;
     --policy-arn arn:aws:iam::aws:policy/AWSElasticBeanstalkWebTier
   aws iam create-instance-profile --instance-profile-name aws-elasticbeanstalk-ec2-role >/dev/null || true
   aws iam add-role-to-instance-profile --instance-profile-name aws-elasticbeanstalk-ec2-role --role-name aws-elasticbeanstalk-ec2-role || true
+  sleep 10
 fi
 
 if ! aws iam get-role --role-name aws-elasticbeanstalk-service-role >/dev/null 2>&1; then
@@ -159,7 +160,7 @@ EOF
 )
 
 ENV_STATUS=$(aws elasticbeanstalk describe-environments --region "${REGION}" \
-  --application-name "${APP_NAME}" --environment-names "${ENV_NAME}" --include-deleted=false \
+  --application-name "${APP_NAME}" --environment-names "${ENV_NAME}" --no-include-deleted \
   --query "Environments[0].Status" --output text 2>/dev/null || echo "None")
 
 if [[ "${ENV_STATUS}" == "None" || "${ENV_STATUS}" == "Terminated" ]]; then
