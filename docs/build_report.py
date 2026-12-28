@@ -201,6 +201,13 @@ def insert_table_before(doc: Document, anchor_p, caption: str, rows: list[list[s
     tbl = doc.add_table(rows=len(rows), cols=len(rows[0]))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
+    tblPr = tbl._tbl.tblPr
+    tblPr.append(parse_xml(f'<w:tblW {nsdecls("w")} w:w="{int(sum(col_widths_in) * 1440)}" w:type="dxa"/>'))
+    tblPr.append(parse_xml(f'<w:tblLayout {nsdecls("w")} w:type="fixed"/>'))
+    tblGrid = tbl._tbl.tblGrid
+    if tblGrid is not None:
+        for gridCol, w_in in zip(tblGrid.findall(qn("w:gridCol")), col_widths_in):
+            gridCol.set(qn("w:w"), str(int(w_in * 1440)))
     set_table_borders(tbl)
 
     for r_idx, row_vals in enumerate(rows):
